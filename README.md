@@ -1,0 +1,1 @@
+# portfolio-de-qa-com-shift-left
