@@ -33,6 +33,10 @@ Fluxo completo de qualidade sobre a **LojaQA**, uma loja virtual fictícia com f
 
 Em todos os casos a correção foi no produto, sem afrouxar o teste.
 
+## Relatório de testes
+
+[`docs/relatorio-de-testes.html`](docs/relatorio-de-testes.html) explica como cada etapa foi feita e traz métricas, mapa de cobertura por critério, defeitos e a lista de testes. O GitHub mostra só o código do HTML: baixe o arquivo e abra no navegador. Para gerar de novo, rode as suítes e depois `npm run report`.
+
 ## Como executar
 
 Requisitos: Node 22+, Java 21 e Maven 3.9+.

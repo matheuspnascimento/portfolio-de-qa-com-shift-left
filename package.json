@@ -18,6 +18,7 @@
     "test:e2e:smoke": "npm run test:smoke --prefix tests/playwright-e2e",
     "test:smoke": "node scripts/executar.mjs test:api:smoke test:e2e:smoke",
     "test:regression": "node scripts/executar.mjs lint test:unit test:fixtures test:api test:cypress test:e2e",
+    "report": "node scripts/relatorio.mjs",
     "matrix": "node scripts/matriz.mjs",
     "matrix:check": "node scripts/matriz.mjs --check"
   }
