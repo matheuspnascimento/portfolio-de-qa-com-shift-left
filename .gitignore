@@ -1,0 +1,12 @@
+node_modules/
+target/
+reports/
+coverage/
+playwright-report/
+test-results/
+.stryker-tmp/
+screenshots/
+videos/
+downloads/
+.env
+.DS_Store

@@ -1,0 +1,23 @@
+[
+  {
+    "id": "p1",
+    "name": "Notebook Pro",
+    "category": "informatica",
+    "priceCents": 123456,
+    "stock": 5
+  },
+  {
+    "id": "p2",
+    "name": "Caneca de Café",
+    "category": "casa",
+    "priceCents": 1990,
+    "stock": 10
+  },
+  {
+    "id": "p3",
+    "name": "Teclado Esgotado",
+    "category": "informatica",
+    "priceCents": 9900,
+    "stock": 0
+  }
+]

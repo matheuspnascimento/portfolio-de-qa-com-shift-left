@@ -1,0 +1,188 @@
+name: CI
+
+# Feedback em camadas: o mais rápido e barato roda primeiro e bloqueia o mais lento.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  estatica:
+    name: 1. Análise estática e rastreabilidade
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: '**/package-lock.json'
+      - run: npm run setup
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: npm run lint
+      - name: Todo critério tem teste e a matriz está atualizada
+        run: npm run matrix:check
+      - name: Fixtures do Cypress respeitam o contrato OpenAPI
+        run: npm run test:fixtures
+
+  unitarios:
+    name: 2. Unitários e contrato
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --prefix app
+      - run: npm run test:unit
+      - if: always()
+        run: node scripts/resumo.mjs "Unitários e contrato" app/reports/junit.xml
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-unitarios
+          path: app/reports
+
+  mutacao:
+    name: 3. Mutação (qualidade dos testes)
+    needs: unitarios
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci --prefix app
+      - run: npm run test:mutation
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-mutacao
+          path: app/reports
+
+  api:
+    name: 3. API (Java + RestAssured)
+    needs: [estatica, unitarios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          cache-dependency-path: tests/api-restassured/pom.xml
+      - run: npm ci --prefix app
+      - run: npm run test:api
+      - if: always()
+        run: node scripts/resumo.mjs "API (RestAssured)" tests/api-restassured/target/surefire-reports
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-api
+          path: tests/api-restassured/target/surefire-reports
+
+  cypress:
+    name: 3. UI isolada (Cypress)
+    needs: [estatica, unitarios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.npm
+            ~/.cache/Cypress
+          key: cypress-${{ runner.os }}-${{ hashFiles('tests/cypress-ui/package-lock.json') }}
+      - run: npm ci --prefix app
+      - run: npm ci --prefix tests/cypress-ui
+      - run: npm run test:cypress
+      - if: always()
+        run: node scripts/resumo.mjs "UI (Cypress)" tests/cypress-ui/reports
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-cypress
+          path: |
+            tests/cypress-ui/reports
+            tests/cypress-ui/cypress/screenshots
+          if-no-files-found: ignore
+
+  e2e:
+    name: 4. E2E (Playwright)
+    needs: [api, cypress]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            tests/playwright-e2e/package-lock.json
+      - run: npm ci --prefix app
+      - run: npm ci --prefix tests/playwright-e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: tests/playwright-e2e
+      # Em PR roda o conjunto crítico; na main, a regressão em Chromium desktop e mobile.
+      - if: github.event_name == 'pull_request'
+        run: npm run test:e2e:smoke
+      - if: github.event_name != 'pull_request'
+        run: npm run test:e2e
+      - if: always()
+        run: node scripts/resumo.mjs "E2E (Playwright)" tests/playwright-e2e/reports/junit.xml
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorio-playwright
+          path: |
+            tests/playwright-e2e/playwright-report
+            tests/playwright-e2e/test-results
+          if-no-files-found: ignore
+
+  portao:
+    name: Portão de qualidade
+    # Único check a exigir na proteção da branch. Falha se qualquer etapa falhar, for cancelada ou pulada.
+    if: always()
+    needs: [estatica, unitarios, mutacao, api, cypress, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Resultados: $RESULTADOS"
+          for resultado in $RESULTADOS; do
+            [ "$resultado" = "success" ] || exit 1
+          done

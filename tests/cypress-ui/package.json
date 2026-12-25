@@ -1,0 +1,27 @@
+{
+  "name": "lojaqa-cypress-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Testes de interface da LojaQA com Cypress (API simulada).",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "lint": "eslint .",
+    "test": "cypress run",
+    "test:fixtures": "node scripts/validate-fixtures.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "cypress": "^16.7.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-cypress": "^7.3.0",
+    "globals": "^17.15.1",
+    "yaml": "^2.9.1"
+  },
+  "type": "module",
+  "engines": {
+    "node": "^22.0.0 || ^24.0.0 || >=26.0.0"
+  }
+}

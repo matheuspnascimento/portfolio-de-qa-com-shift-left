@@ -1,0 +1,130 @@
+{
+  "validation": {
+    "statusCode": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "Dados inválidos",
+        "details": [
+          {
+            "field": "name",
+            "message": "O nome deve ter de 3 a 60 caracteres"
+          },
+          {
+            "field": "email",
+            "message": "Informe um e-mail válido"
+          },
+          {
+            "field": "password",
+            "message": "A senha deve ter de 8 a 64 caracteres, com letra e dígito"
+          }
+        ]
+      }
+    }
+  },
+  "emailTaken": {
+    "statusCode": 409,
+    "body": {
+      "error": {
+        "code": "EMAIL_TAKEN",
+        "message": "E-mail já cadastrado"
+      }
+    }
+  },
+  "invalidCredentials": {
+    "statusCode": 401,
+    "body": {
+      "error": {
+        "code": "INVALID_CREDENTIALS",
+        "message": "E-mail ou senha inválidos"
+      }
+    }
+  },
+  "accountLocked": {
+    "statusCode": 423,
+    "body": {
+      "error": {
+        "code": "ACCOUNT_LOCKED",
+        "message": "Conta bloqueada por excesso de tentativas"
+      }
+    }
+  },
+  "unauthenticated": {
+    "statusCode": 401,
+    "body": {
+      "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "Sessão inválida"
+      }
+    }
+  },
+  "quantityLimit": {
+    "statusCode": 400,
+    "body": {
+      "error": {
+        "code": "VALIDATION_ERROR",
+        "message": "A quantidade máxima por item é 10",
+        "details": [
+          {
+            "field": "quantity",
+            "message": "A quantidade máxima por item é 10"
+          }
+        ]
+      }
+    }
+  },
+  "insufficientStock": {
+    "statusCode": 409,
+    "body": {
+      "error": {
+        "code": "INSUFFICIENT_STOCK",
+        "message": "Estoque insuficiente"
+      }
+    }
+  },
+  "couponNotFound": {
+    "statusCode": 404,
+    "body": {
+      "error": {
+        "code": "COUPON_NOT_FOUND",
+        "message": "Cupom não encontrado"
+      }
+    }
+  },
+  "couponExpired": {
+    "statusCode": 422,
+    "body": {
+      "error": {
+        "code": "COUPON_EXPIRED",
+        "message": "Cupom expirado"
+      }
+    }
+  },
+  "couponMinimum": {
+    "statusCode": 422,
+    "body": {
+      "error": {
+        "code": "COUPON_MIN_NOT_REACHED",
+        "message": "Subtotal mínimo não atingido para este cupom"
+      }
+    }
+  },
+  "invalidTransition": {
+    "statusCode": 409,
+    "body": {
+      "error": {
+        "code": "INVALID_TRANSITION",
+        "message": "Transição de pedido não permitida"
+      }
+    }
+  },
+  "internal": {
+    "statusCode": 500,
+    "body": {
+      "error": {
+        "code": "INTERNAL_ERROR",
+        "message": "detalhe interno que não pode aparecer"
+      }
+    }
+  }
+}

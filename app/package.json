@@ -1,0 +1,38 @@
+{
+  "name": "lojaqa-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LojaQA: sistema sob teste (API REST + SPA) do portfólio de QA",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "lint": "eslint .",
+    "test:unit": "vitest run --coverage",
+    "test:mutation": "stryker run"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "typed-rest-client": {
+      "qs": "^6.17.2"
+    }
+  }
+}

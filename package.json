@@ -1,0 +1,24 @@
+{
+  "name": "qa-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "npm ci --prefix app && npm ci --prefix tests/playwright-e2e && npm ci --prefix tests/cypress-ui",
+    "start": "npm start --prefix app",
+    "lint": "npm run lint --prefix app && npm run lint --prefix tests/playwright-e2e && npm run lint --prefix tests/cypress-ui",
+    "test:unit": "npm run test:unit --prefix app",
+    "test:mutation": "npm run test:mutation --prefix app",
+    "test:fixtures": "npm run test:fixtures --prefix tests/cypress-ui",
+    "test:api": "node scripts/com-servidor.mjs mvn -B -f tests/api-restassured/pom.xml test",
+    "test:api:smoke": "node scripts/com-servidor.mjs mvn -B -f tests/api-restassured/pom.xml test -Dgroups=smoke",
+    "test:cypress": "node scripts/com-servidor.mjs npm test --prefix tests/cypress-ui",
+    "test:e2e": "npm test --prefix tests/playwright-e2e",
+    "test:e2e:smoke": "npm run test:smoke --prefix tests/playwright-e2e",
+    "test:smoke": "node scripts/executar.mjs test:api:smoke test:e2e:smoke",
+    "test:regression": "node scripts/executar.mjs lint test:unit test:fixtures test:api test:cypress test:e2e",
+    "matrix": "node scripts/matriz.mjs",
+    "matrix:check": "node scripts/matriz.mjs --check"
+  }
+}

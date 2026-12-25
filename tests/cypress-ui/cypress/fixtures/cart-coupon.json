@@ -1,0 +1,23 @@
+{
+  "items": [
+    {
+      "productId": "p1",
+      "name": "Notebook Pro",
+      "unitPriceCents": 123456,
+      "quantity": 2,
+      "totalCents": 246912
+    },
+    {
+      "productId": "p2",
+      "name": "Caneca de Café",
+      "unitPriceCents": 1990,
+      "quantity": 3,
+      "totalCents": 5970
+    }
+  ],
+  "coupon": "QA10",
+  "subtotalCents": 252882,
+  "discountCents": 25288,
+  "shippingCents": 0,
+  "totalCents": 227594
+}

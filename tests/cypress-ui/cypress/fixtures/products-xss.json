@@ -1,0 +1,9 @@
+[
+  {
+    "id": "p9",
+    "name": "<img src=x onerror=\"window.__xss=1\">",
+    "category": "teste",
+    "priceCents": 100,
+    "stock": 1
+  }
+]

@@ -1,0 +1,16 @@
+{
+  "items": [
+    {
+      "productId": "p2",
+      "name": "Caneca de Café",
+      "unitPriceCents": 1990,
+      "quantity": 1,
+      "totalCents": 1990
+    }
+  ],
+  "coupon": null,
+  "subtotalCents": 1990,
+  "discountCents": 0,
+  "shippingCents": 2000,
+  "totalCents": 3990
+}

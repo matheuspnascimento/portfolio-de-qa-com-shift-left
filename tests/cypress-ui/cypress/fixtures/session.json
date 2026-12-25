@@ -1,0 +1,9 @@
+{
+  "token": "tok-cypress-0123456789abcdef0123456789",
+  "user": {
+    "id": "u1",
+    "name": "Maria Teste",
+    "email": "maria@example.com",
+    "role": "customer"
+  }
+}

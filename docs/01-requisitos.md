@@ -1,0 +1,99 @@
+# 01 — Requisitos e critérios de aceite
+
+Sistema sob teste (SUT): **LojaQA**, uma loja virtual mínima (API REST + SPA) escrita para este portfólio.
+Este documento foi escrito **antes** do código e é a fonte da verdade. Se o código divergir, o código está errado.
+
+Convenções: valores monetários trafegam em **centavos (inteiro)**; na tela, `R$ 1.234,56` (espaço comum após `R$`).
+
+## RN01 — Cadastro
+| ID | Critério |
+|---|---|
+| CA01.1 | `name` (após trim) tem de 3 a 60 caracteres |
+| CA01.2 | `email` tem formato válido, é normalizado (trim + minúsculas) e é único; duplicado → `409 EMAIL_TAKEN` |
+| CA01.3 | `password` tem de 8 a 64 caracteres, com ao menos uma letra e um dígito |
+| CA01.4 | Dados inválidos → `400 VALIDATION_ERROR` com `details[]` contendo **todos** os campos com erro |
+| CA01.5 | A senha nunca aparece em nenhuma resposta (nem o hash) |
+
+## RN02 — Login e bloqueio
+| ID | Critério |
+|---|---|
+| CA02.1 | Credenciais corretas → `200` com token |
+| CA02.2 | E-mail inexistente e senha errada retornam a **mesma** resposta `401 INVALID_CREDENTIALS` |
+| CA02.3 | A 3ª falha consecutiva bloqueia a conta. As três falhas respondem 401; a partir da 4ª tentativa → `423 ACCOUNT_LOCKED`, mesmo com a senha correta |
+| CA02.4 | Login bem-sucedido antes da 3ª falha zera o contador |
+| CA02.5 | Rotas protegidas sem token ou com token inválido → `401 UNAUTHENTICATED` |
+| CA02.6 | Após logout o token deixa de valer |
+
+O bloqueio é permanente no escopo do projeto (não há desbloqueio).
+
+## RN03 — Catálogo
+| ID | Critério |
+|---|---|
+| CA03.1 | A listagem é pública |
+| CA03.2 | `q` filtra por nome, sem diferenciar maiúsculas nem acentos |
+| CA03.3 | `category` filtra por igualdade exata; `q` e `category` se combinam com E |
+| CA03.4 | Nenhum resultado → `200` com lista vazia; a tela mostra estado vazio |
+| CA03.5 | Produto inexistente → `404 PRODUCT_NOT_FOUND` |
+
+## RN04 — Carrinho
+| ID | Critério |
+|---|---|
+| CA04.1 | Quantidade por item: inteiro de 1 a 10; fora disso → `400 VALIDATION_ERROR` |
+| CA04.2 | Adicionar produto já presente **soma** as quantidades; se a soma passar de 10 → `400 VALIDATION_ERROR` e o carrinho não muda |
+| CA04.3 | Quantidade acima do estoque → `409 INSUFFICIENT_STOCK` e o carrinho não muda. A regra 1–10 é avaliada antes do estoque |
+| CA04.4 | O carrinho é individual por usuário |
+| CA04.5 | Alterar ou remover item que não está no carrinho → `404 ITEM_NOT_FOUND` |
+
+## RN05 — Cupons
+| Código | Efeito | Condição |
+|---|---|---|
+| `QA10` | 10% sobre o subtotal, arredondado para baixo ao centavo | subtotal ≥ 10000 |
+| `FRETEZERO` | frete = 0 | nenhuma |
+| `NATAL2020` | 20% | expirado em 2020-12-31T23:59:59Z |
+
+| ID | Critério |
+|---|---|
+| CA05.1 | Código sem distinção de maiúsculas, com trim; desconhecido → `404 COUPON_NOT_FOUND` |
+| CA05.2 | Expirado → `422 COUPON_EXPIRED` |
+| CA05.3 | Subtotal abaixo do mínimo ao aplicar → `422 COUPON_MIN_NOT_REACHED` |
+| CA05.4 | Só um cupom por carrinho; aplicar outro substitui |
+| CA05.5 | Se o subtotal cair abaixo do mínimo depois de aplicado, o cupom sai automaticamente do carrinho |
+
+A validade é avaliada antes do mínimo.
+
+## RN06 — Frete e totais
+| ID | Critério |
+|---|---|
+| CA06.1 | `subtotal − desconto ≥ 20000` → frete 0; caso contrário, 2000 |
+| CA06.2 | `total = subtotal − desconto + frete` |
+| CA06.3 | Carrinho vazio → todos os valores são 0 |
+
+## RN07 — Pedido
+| ID | Critério |
+|---|---|
+| CA07.1 | Finalizar cria pedido `CREATED` com cópia de itens e valores, baixa o estoque e esvazia o carrinho (inclusive o cupom) |
+| CA07.2 | Carrinho vazio → `422 EMPTY_CART` |
+| CA07.3 | Se o estoque deixou de ser suficiente → `409 INSUFFICIENT_STOCK`; nada é alterado (atomicidade) |
+| CA07.4 | Pedido de outro usuário ou inexistente → `404 ORDER_NOT_FOUND` (não revela existência) |
+
+## RN08 — Ciclo de vida do pedido
+```
+CREATED ──pay──▶ PAID ──ship──▶ SHIPPED
+   └──cancel──┐    └──cancel──┐
+              ▼               ▼
+                  CANCELLED
+```
+| ID | Critério |
+|---|---|
+| CA08.1 | Qualquer transição fora do diagrama → `409 INVALID_TRANSITION` |
+| CA08.2 | Cancelar devolve os itens ao estoque |
+| CA08.3 | `pay` e `cancel`: dono do pedido. `ship`: somente administrador; usuário comum → `403 FORBIDDEN` |
+
+O pagamento é simulado. O administrador só tem permissão extra em `ship`: para `pay` e `cancel` em pedido alheio também recebe 404. Usuário comum em `ship` recebe sempre 403, seja de quem for o pedido.
+
+## RN09 — Requisitos não funcionais
+| ID | Critério |
+|---|---|
+| CA09.1 | Nenhuma violação de acessibilidade WCAG 2.1 A/AA de impacto *serious* ou *critical* (axe) nas telas |
+| CA09.2 | Falha da API (5xx ou rede) mostra mensagem amigável; a tela não quebra |
+| CA09.3 | Conteúdo dinâmico é escapado (sem XSS) |
